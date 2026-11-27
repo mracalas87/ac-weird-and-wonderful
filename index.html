@@ -613,6 +613,33 @@ body.is-home .textlink{padding:2px 0}
   #home .lede{display:none}
   #home .hero .eyebrow{display:none}
 }
+
+#lessonPlane>*+*{margin-top:20px}
+#lessonPlane .podcard{padding-bottom:18px}
+#lessonPlane .podcard>*:not(h3){margin-left:18px;margin-right:18px}
+#lessonPlane .podcard>.plstage{margin-left:0;margin-right:0}
+.rrules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px!important}
+.rrules>div{background:var(--bg);border:3px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:1.1rem}
+.rrules .n{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--display)}
+.plstage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;padding:6px 18px 0;margin-top:10px}
+.plstage svg{width:100%;max-width:300px;height:auto;margin:0 auto;display:block;background:#fff;border:3px solid var(--ink);border-radius:20px}
+.plsay{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,3.4vw,1.8rem);line-height:1.25}
+.plsay .stn{display:inline-flex;width:42px;height:42px;border-radius:50%;background:var(--warm);color:#fff;align-items:center;justify-content:center;margin-bottom:8px;font-size:1.4rem}
+.pldots{display:flex;gap:8px;justify-content:center;margin:12px 0 0!important}
+.pldots button{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);background:var(--bg);padding:0}
+.pldots button[aria-current="true"]{background:var(--warm);border-color:var(--warm)}
+.plbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px!important}
+.dbglist{list-style:none;padding:0;display:grid;gap:8px;margin-top:10px!important}
+.dbglist li{margin:0}
+.dbglist button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 14px;border:3px solid var(--line);border-radius:14px;background:var(--bg);font:700 1.1rem var(--body);color:var(--ink)}
+.dbglist .n{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-family:var(--display)}
+.dbglist button.bad{border-color:var(--warm);background:#FFE3DA;color:#1b1b1b}
+.dbglist button.shake{animation:dshake .35s}
+.dbglist button.ok{border-color:#14803A;background:#DDF5E4;color:#1b1b1b}
+@keyframes dshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.dbglist button.shake{animation:none}}
+.dbgsay{font-family:var(--display);font-weight:600;font-size:1.25rem;min-height:2.6rem;margin-top:10px!important}
+@media (max-width:560px){.plstage{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -1189,6 +1216,71 @@ body.is-home .textlink{padding:2px 0}
         </section>
       </div>
 
+      <div id="lessonPlane" class="lesson1" hidden>
+        <div class="lesson-head">
+          <span class="eyebrow">Week 4</span>
+          <h2>Make a paper plane like a robot</h2>
+          <p class="intro">A robot does exactly what the steps say. Can you follow the steps like a robot?</p>
+        </div>
+        <section class="podcard camo-goal" aria-labelledby="plG">
+          <h3 id="plG">We are learning to</h3>
+          <ul>
+            <li>follow <b>instructions</b> one step at a time</li>
+            <li>say that clear steps in order are an <b>algorithm</b></li>
+            <li>find and fix a mistake</li>
+          </ul>
+        </section>
+        <section class="podcard" aria-labelledby="plR">
+          <h3 id="plR">Be a robot</h3>
+          <p>A robot has three rules.</p>
+          <div class="rrules">
+            <div><span class="n">1</span>Do one step at a time.</div>
+            <div><span class="n">2</span>Do exactly what it says.</div>
+            <div><span class="n">3</span>Do not skip or guess.</div>
+          </div>
+          <p style="margin-top:12px"><b>You need:</b> one piece of A4 paper.</p>
+        </section>
+        <section class="podcard" aria-labelledby="plS">
+          <h3 id="plS">Fold the plane. Step by step.</h3>
+          <div class="plstage">
+            <svg id="plSvg" viewBox="0 0 200 200" role="img" aria-label="Fold picture"></svg>
+            <div class="plsay" id="plSay" aria-live="polite"></div>
+          </div>
+          <div class="pldots" id="plDots" role="group" aria-label="Steps"></div>
+          <div class="plbar">
+            <button class="tbtn" type="button" id="plBack">&#9664; Back</button>
+            <button class="tbtn" type="button" id="plRead">&#128266; Read it</button>
+            <button class="go" type="button" id="plNext">Next &#9654;</button>
+          </div>
+        </section>
+        <section class="podcard" aria-labelledby="plD">
+          <h3 id="plD">Fix the robot's mistake</h3>
+          <p>This robot made a plane, but it would not fly. One step is in the wrong place. Tap it.</p>
+          <ol class="dbglist" id="dbgList"></ol>
+          <p class="dbgsay" id="dbgSay" aria-live="polite"></p>
+          <div class="plbar" id="dbgBar" hidden><button class="go" type="button" id="dbgFix">Fix the robot's list</button></div>
+        </section>
+        <section class="podcard" aria-labelledby="plF">
+          <h3 id="plF">Fly it and test it</h3>
+          <ol class="mkstep">
+            <li>Fly your plane. Let it go gently.</li>
+            <li>Measure how far it flew. Use big steps or cubes.</li>
+            <li><span>Change <b>one</b> thing. Bend the wings up a little.</span></li>
+            <li>Fly it again. Did it go further?</li>
+          </ol>
+        </section>
+        <section class="podcard" aria-labelledby="plW">
+          <h3 id="plW">Our words</h3>
+          <ul class="words">
+            <li><b>instructions</b>Steps that tell you what to do.</li>
+            <li><b>algorithm</b>Clear steps in the right order.</li>
+            <li><b>robot</b>A machine that does what people tell it.</li>
+            <li><b>debug</b>Find a mistake and fix it.</li>
+          </ul>
+          <p style="margin-top:12px">Next, we will tell a real robot what to do!</p>
+        </section>
+      </div>
+
       <div id="lesson5" class="lesson1" hidden>
         <div class="lesson-head">
           <span class="eyebrow">Week 6</span>
@@ -1231,7 +1323,7 @@ body.is-home .textlink{padding:2px 0}
 
       <div id="lesson3" class="lesson1" hidden>
         <div class="lesson-head">
-          <span class="eyebrow">Week 4</span>
+          <span class="eyebrow">Week 5</span>
           <h2>Why do boats float?</h2>
           <p class="intro">Test things in the water. Which ones float and which ones sink? Take a photo of your boat or your test and share it with your teacher.</p>
         </div>
@@ -1275,7 +1367,7 @@ body.is-home .textlink{padding:2px 0}
       <div id="gallery" hidden>
         <div class="ltabs" id="ltabs" role="tablist" aria-label="Lesson">
           <button class="tbtn" type="button" role="tab" data-lesson="animals" aria-pressed="true">Week 1: Weird animals</button>
-          <button class="tbtn" type="button" role="tab" data-lesson="boats" aria-pressed="false">Week 4: Floating boats</button>
+          <button class="tbtn" type="button" role="tab" data-lesson="boats" aria-pressed="false">Week 5: Floating boats</button>
         </div>
         <div class="row" style="margin-bottom:14px;align-items:center">
           <button class="tbtn" id="tRefresh" type="button">Refresh</button>
@@ -1296,8 +1388,8 @@ body.is-home .textlink{padding:2px 0}
     {tab:'Strange animals',ic:'\uD83E\uDD8C',q:'Why do some animals have strange adaptations?'},
     {tab:'Camouflage',ic:'\uD83E\uDD8E',q:'How do animals hide with colour and pattern?'},
     {tab:'Trees',ic:'\uD83C\uDF33',q:'Why do we need rainforests and trees?',p:'We find out how rainforests give animals homes and make fresh air, then put life cycles in order.'},
+    {tab:'Paper planes',ic:'\u2708\uFE0F',q:'Can we make a paper plane like a robot?',p:'We follow each step carefully, like a robot, to fold a paper plane. Then we fly it!'},
     {tab:'Floating boats',ic:'\u26F5',q:'How do boats float?',p:'We fold a paper boat and test it in the sink. Will it float or sink?'},
-    {tab:'Flying planes',ic:'\u2708\uFE0F',q:'How do planes fly?',p:'We find out how air moves around a wing and what that does for a plane.'},
     {tab:'Robots',ic:'\uD83E\uDD16',q:'How do robots know what to do?'},
     {tab:'Block code',ic:'\uD83E\uDDE9',q:'Our first step into algorithms with block code.',p:'We take a first step into algorithms by snapping blocks of code together.'},
     {tab:'Sequences',ic:'\uD83D\uDD22',q:'What is a sequence, and how does it make an algorithm?',p:'We make simple sequences of steps and see how they become an algorithm.'}
@@ -1325,7 +1417,7 @@ body.is-home .textlink{padding:2px 0}
     $('home').hidden=!home; document.body.classList.toggle('is-home',home); $('lesson').hidden=!m; $('teacher').hidden=!isTeacher; $('pencilBtn').hidden=!(m&&m[1]==='1');
     if(!m){window.scrollTo(0,0);return}
     var n=+m[1];
-    var pg={1:'lesson1',2:'lessonCamo',3:'lesson2',4:'lesson3',6:'lesson5'};['lesson1','lessonCamo','lesson2','lesson3','lesson5'].forEach(function(id){$(id).hidden=pg[n]!==id}); $('soon').hidden=!!pg[n];
+    var pg={1:'lesson1',2:'lessonCamo',3:'lesson2',4:'lessonPlane',5:'lesson3',6:'lesson5'};['lesson1','lessonCamo','lesson2','lessonPlane','lesson3','lesson5'].forEach(function(id){$(id).hidden=pg[n]!==id}); $('soon').hidden=!!pg[n];
     if(!pg[n]){
       var l=lessons[n-1];
       $('soon-wk').textContent='Week '+n; $('soon-q').textContent=l.q; $('soon-p').textContent=l.p;
@@ -1911,6 +2003,74 @@ body.is-home .textlink{padding:2px 0}
       });
       row.appendChild(s);row.appendChild(o);row.appendChild(fb);host.appendChild(row);
     });
+  })();
+
+  /* Lesson 4: paper plane like a robot */
+  (function(){
+    function say(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+    var P='fill="#fff" stroke="#17324D" stroke-width="3" stroke-linejoin="round"';
+    var F='fill="#8AD0F2" stroke="#17324D" stroke-width="3" stroke-linejoin="round"';
+    var D='stroke="#E4572E" stroke-width="3.5" stroke-dasharray="7 6" fill="none" stroke-linecap="round"';
+    var A='fill="#E4572E"';
+    var steps=[
+      {t:'Fold the paper in half the long way. Then open it again.',
+       s:'<rect x="60" y="15" width="80" height="170" rx="2" '+P+'/><line x1="100" y1="15" x2="100" y2="185" '+D+'/><path d="M52 100 Q36 78 52 58" stroke="#E4572E" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="52,50 44,64 60,62" '+A+'/><path d="M148 100 Q164 78 148 58" stroke="#E4572E" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="148,50 156,64 140,62" '+A+'/>'},
+      {t:'Fold the top corners in to the middle line.',
+       s:'<polygon points="100,15 140,55 140,185 60,185 60,55" '+P+'/><polygon points="100,15 60,55 100,55" '+F+'/><polygon points="100,15 140,55 100,55" '+F+'/><line x1="100" y1="55" x2="100" y2="185" stroke="#17324D" stroke-width="1.5" stroke-dasharray="3 5"/><line x1="100" y1="15" x2="60" y2="55" '+D+'/><line x1="100" y1="15" x2="140" y2="55" '+D+'/>'},
+      {t:'Fold the sloping edges in to the middle line again.',
+       s:'<polygon points="100,15 140,111 140,185 60,185 60,111" '+P+'/><polygon points="100,15 60,111 100,72" '+F+'/><polygon points="100,15 140,111 100,72" '+F+'/><line x1="100" y1="72" x2="100" y2="185" stroke="#17324D" stroke-width="1.5" stroke-dasharray="3 5"/><line x1="100" y1="15" x2="60" y2="111" '+D+'/><line x1="100" y1="15" x2="140" y2="111" '+D+'/>'},
+      {t:'Fold the plane in half along the middle line.',
+       s:'<polygon points="100,15 60,111 60,185 100,185" '+P+'/><polygon points="100,15 60,111 100,72" '+F+'/><line x1="100" y1="15" x2="100" y2="185" '+D+'/><path d="M150 120 Q168 100 150 78" stroke="#E4572E" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="150,70 142,84 158,82" '+A+'/><polygon points="100,15 140,111 140,185 100,185" fill="none" stroke="#17324D" stroke-width="2" stroke-dasharray="3 5"/>'},
+      {t:'Fold one wing down. Then fold the other wing down.',
+       s:'<polygon points="20,150 70,95 180,95 180,150" '+P+'/><polygon points="43,125 70,95 180,95 180,125" '+F+'/><line x1="43" y1="125" x2="180" y2="125" '+D+'/><path d="M110 82 Q132 70 150 82" stroke="#E4572E" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="156,86 140,86 148,72" transform="rotate(100 148 80)" '+A+'/>'},
+      {t:'Open the wings flat. Your plane is ready!',
+       s:'<polygon points="100,20 28,150 100,138" '+F+'/><polygon points="100,20 172,150 100,138" '+F+'/><polygon points="100,20 112,172 88,172" '+P+'/><line x1="100" y1="22" x2="100" y2="170" stroke="#E4572E" stroke-width="2.5"/><text x="100" y="196" font-size="16" text-anchor="middle" fill="#17324D" font-family="sans-serif" font-weight="700">top view</text>'}
+    ];
+    var cur=0, svg=document.getElementById('plSvg'), sayEl=document.getElementById('plSay'), dots=document.getElementById('plDots');
+    var db=[];
+    steps.forEach(function(st,i){
+      var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Step '+(i+1));
+      b.addEventListener('click',function(){show(i,true)});
+      dots.appendChild(b); db.push(b);
+    });
+    function show(i,speak){
+      cur=Math.max(0,Math.min(steps.length-1,i));
+      svg.innerHTML=steps[cur].s;
+      svg.setAttribute('aria-label','Step '+(cur+1)+' fold picture');
+      sayEl.innerHTML='<span class="stn">'+(cur+1)+'</span><br>'+steps[cur].t;
+      db.forEach(function(b,k){b.setAttribute('aria-current',String(k===cur))});
+      document.getElementById('plBack').disabled=cur===0;
+      document.getElementById('plNext').disabled=cur===steps.length-1;
+      if(speak)say('Step '+(cur+1)+'. '+steps[cur].t);
+    }
+    document.getElementById('plBack').addEventListener('click',function(){show(cur-1,true)});
+    document.getElementById('plNext').addEventListener('click',function(){show(cur+1,true)});
+    document.getElementById('plRead').addEventListener('click',function(){say('Step '+(cur+1)+'. '+steps[cur].t)});
+    show(0,false);
+
+    /* Debug the robot's list */
+    var good=['Fold the paper in half and open it.','Fold the top corners in.','Fold the sloping edges in.','Fold the plane in half.','Fold the wings down.'];
+    var order=[0,1,4,2,3];
+    var list=document.getElementById('dbgList'), dsay=document.getElementById('dbgSay'), fix=document.getElementById('dbgFix'), $bar=document.getElementById('dbgBar'), found=false, fixed=false;
+    function draw(){
+      list.innerHTML='';
+      order.forEach(function(g,pos){
+        var li=document.createElement('li'), b=document.createElement('button'); b.type='button';
+        b.innerHTML='<span class="n">'+(pos+1)+'</span><span></span>'; b.lastChild.textContent=good[g];
+        if(fixed)b.className='ok'; else if(found&&g===4)b.className='bad';
+        b.addEventListener('click',function(){
+          if(fixed)return;
+          if(g===4){found=true;$bar.hidden=false;dsay.textContent='Yes! The wings cannot go down yet. The plane is not folded in half. Press the Fix button.';say('Yes! The wings cannot go down yet. The plane is not folded in half.');draw()}
+          else{b.className='shake';dsay.textContent='That step is right. Look again.';say('That step is right. Look again.');setTimeout(function(){b.className=''},400)}
+        });
+        li.appendChild(b); list.appendChild(li);
+      });
+    }
+    fix.addEventListener('click',function(){
+      order=[0,1,2,3,4];fixed=true;$bar.hidden=true;draw();
+      dsay.textContent='You debugged it! Now the robot makes a plane that flies.';say('You debugged it! Now the robot makes a plane that flies.');
+    });
+    draw();
   })();
   /* Lesson 3: rainforests and trees (simple) */
   (function(){
