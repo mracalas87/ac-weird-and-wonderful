@@ -209,6 +209,12 @@ main{flex:1;min-height:0;position:relative}
 .a-wow .arm-l{animation:armUpL .85s ease-in-out 2}.a-wow .arm-r{animation:armUpR2 .85s ease-in-out 2}
 .bubble{position:absolute;left:50%;bottom:98%;transform:translateX(-50%);background:#fff;color:#10173a;border-radius:20px;padding:8px 16px;font-weight:600;font-size:clamp(15px,2.2vw,24px);width:max-content;max-width:240px;text-align:center;line-height:1.15;box-shadow:0 0 18px var(--ra);z-index:3}
 .bubble::after{content:'';position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff}
+.ansbox{position:absolute;left:3%;top:24%;width:min(94%,460px);z-index:5;background:var(--panel2);border:3px solid var(--ask);border-radius:20px;padding:10px 14px;box-shadow:0 0 22px -2px var(--ask)}
+.ansbox label{display:block;font-weight:600;font-size:clamp(15px,2vw,22px);margin-bottom:8px;color:#fff}
+.ansrow{display:flex;gap:10px}
+.ansrow input{flex:1;min-width:0;font:inherit;font-weight:600;font-size:clamp(20px,3vw,32px);padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:#0b1030;color:#fff;outline:none}
+.ansrow input:focus{border-color:var(--ask)}
+.ansok{font:inherit;font-weight:700;font-size:clamp(18px,2.6vw,28px);padding:8px 24px;border-radius:14px;border:3px solid var(--ask);background:var(--ask);color:#1a1200;cursor:pointer}
 .qb{position:absolute;left:3%;top:5%;background:var(--ask);color:#1a1200;border-radius:20px;padding:8px 16px;font-weight:600;font-size:clamp(15px,2.2vw,24px);max-width:46%;box-shadow:0 0 18px -2px var(--ask);z-index:3}
 .dock{display:flex;gap:10px;flex:none;height:150px}
 #strip{flex:1;min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:12px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:8px}
@@ -372,6 +378,7 @@ main{flex:1;min-height:0;position:relative}
         <div id="stage">
           <div id="floor"></div>
           <div class="qb" id="qb" hidden></div>
+          <form class="ansbox" id="ansbox" hidden autocomplete="off"><label id="ansL" for="ansIn"></label><div class="ansrow"><input id="ansIn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your answer"><button type="submit" class="ansok" id="ansOk">OK</button></div></form>
           <div class="rbpos" id="rbpos" style="--pos:0">
             <div class="rbfx" id="rbfx"></div>
             <div class="bubble" id="bub" hidden></div>
@@ -759,12 +766,31 @@ $('#sClear').onclick=()=>{if(running)return;sprog=[];beep(250,.1);renderStrip()}
 $('#sRun').onclick=()=>{if(running){stopShow();return}runShow()};
 function markS(i){[...$('#strip').children].forEach((c,k)=>c.classList.toggle('now',k===i))}
 function stopShow(){runId++;running=false;setRunUI(false);markS(-1);hush();resetStage()}
-function resetStage(){const r=$('#rbpos');r.className='rbpos';$('#bub').hidden=true;$('#qb').hidden=true;pos=0;r.style.setProperty('--pos',0)}
+function resetStage(){const r=$('#rbpos');r.className='rbpos';$('#bub').hidden=true;$('#qb').hidden=true;$('#ansbox').hidden=true;pos=0;r.style.setProperty('--pos',0)}
 const rp=()=>$('#rbpos');
 async function act(cls,ms,tok){const r=rp();r.classList.add(cls);await sleep(ms);r.classList.remove(cls)}
 async function bubble(txt,ms,tok,say){
   const b=$('#bub');b.textContent=txt;b.hidden=false;rp().classList.add('talk');if(say!==false)speak(say||txt);
   await sleep(ms);rp().classList.remove('talk');b.hidden=true;
+}
+/* the child types their own answer (kept only on this screen, never saved or sent) */
+function askInput(label,type,tok){
+  return new Promise(res=>{
+    const box=$('#ansbox'),inp=$('#ansIn');
+    $('#ansL').textContent=label;inp.value='';
+    inp.maxLength=type==='age'?2:16;inp.setAttribute('inputmode',type==='age'?'numeric':'text');
+    inp.oninput=()=>{if(type==='age')inp.value=inp.value.replace(/\D/g,'')};
+    box.hidden=false;try{inp.focus({preventScroll:true})}catch(e){inp.focus()}
+    let fin=false;
+    const finish=v=>{if(fin)return;fin=true;clearInterval(iv);box.onsubmit=null;box.hidden=true;inp.blur();res(v)};
+    box.onsubmit=e=>{e.preventDefault();
+      let v=inp.value.trim();
+      if(type==='age')v=v.replace(/\D/g,'').replace(/^0+(?=\d)/,'');else v=v.replace(/[<>&"]/g,'').trim();
+      if(!v){inp.focus();return}
+      if(type==='name')v=v.charAt(0).toUpperCase()+v.slice(1);
+      finish(v)};
+    const iv=setInterval(()=>{if(tok!==runId)finish(null)},200);
+  });
 }
 async function runShow(){
   if(!sprog.length){const s=$('#strip');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');return}
@@ -816,7 +842,12 @@ async function perform(k,tok){
       const a=ACTS[k],q=$('#qb');
       q.textContent=a.q;q.hidden=false;speak(a.q,1.1);beep(700,.1,'sine');await sleep(Math.max(1400,a.q.length*70));
       if(tok!==runId)return;
-      const ans=a.a(robot);
+      let ans;
+      if(k==='name'||k==='age'){
+        const v=await askInput(k==='name'?'Type your name, then press OK':'Type your age, then press OK',k,tok);
+        if(tok!==runId||v==null){q.hidden=true;return}
+        ans=k==='name'?`My name is ${v}!`:`I am ${v} year${v==='1'?'':'s'} old!`;
+      }else ans=a.a(robot);
       await bubble(ans,Math.max(1800,ans.length*85),tok);q.hidden=true;
     }
   }
