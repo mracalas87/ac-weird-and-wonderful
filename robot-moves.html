@@ -218,7 +218,8 @@ main{flex:1;min-height:0;position:relative}
 .kbrow{display:flex;gap:6px;justify-content:center}
 .kbk{flex:1 1 0;max-width:62px;min-height:clamp(38px,6.6vh,54px);font:inherit;font-weight:700;font-size:clamp(18px,2.8vw,28px);border:0;border-radius:12px;color:#10173a;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .kbk:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
-.kbk.c0{background:#00e5ff}.kbk.c1{background:#ff3df2}.kbk.c2{background:#ffe600}.kbk.c3{background:#39ff14}.kbk.c4{background:#ff9100}
+.kbk.con{background:#00e5ff}.kbk.vow{background:#ff3df2}.kbk.num{background:#ffe600}
+.kbk.con,.kbk.vow{font-family:'Andika','Futura','Century Gothic','Comic Sans MS',var(--f);font-size:clamp(24px,3.8vw,38px);font-weight:600}
 .kbk.del{background:#ff5470;color:#fff}.kbk.spc{flex:0 1 260px;max-width:260px;background:#eaf2ff;font-size:clamp(15px,2.2vw,22px)}
 .ansok{font:inherit;font-weight:700;font-size:clamp(18px,2.6vw,28px);padding:8px 24px;border-radius:14px;border:3px solid var(--ask);background:var(--ask);color:#1a1200;cursor:pointer}
 .qb{position:absolute;left:3%;top:5%;background:var(--ask);color:#1a1200;border-radius:20px;padding:8px 16px;font-weight:600;font-size:clamp(15px,2.2vw,24px);max-width:46%;box-shadow:0 0 18px -2px var(--ask);z-index:3}
@@ -793,7 +794,7 @@ function askInput(label,type,tok){
     const key=(label2,cls,fn,aria)=>{const k=document.createElement('button');k.type='button';k.className='kbk '+cls;k.textContent=label2;if(aria)k.setAttribute('aria-label',aria);k.onclick=fn;return k};
     rows.forEach((row,ri)=>{
       const d=document.createElement('div');d.className='kbrow';
-      [...row].forEach(ch=>d.appendChild(key(ch,'c'+(n++%5),()=>put(type==='age'?ch:ch.toLowerCase()))));
+      [...row].forEach(ch=>d.appendChild(key(type==='age'?ch:ch.toLowerCase(),type==='age'?'num':(/[AEIOU]/.test(ch)?'vow':'con'),()=>put(type==='age'?ch:ch.toLowerCase()))));
       if(ri===rows.length-1)d.appendChild(key('\u232B','del',del,'Delete'));
       kbd.appendChild(d);
     });
