@@ -63,6 +63,8 @@ main{flex:1;min-height:0;position:relative}
 
 /* Levels */
 #v-levels{flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.resetbtn{margin-top:6px;font:inherit;font-weight:600;font-size:16px;padding:10px 20px;border-radius:999px;border:2px solid var(--line);background:transparent;color:#9facdd;cursor:pointer}
+.resetbtn[data-arm]{border-color:#ff3df2;color:#ff3df2}
 #v-levels h2,#v-pick h2{margin:0 0 4px;font-size:34px;font-weight:600}
 .lrow{display:flex;gap:10px;align-items:center}
 .tier{width:40px;height:40px;flex:none;margin-right:4px}
@@ -330,6 +332,7 @@ main{flex:1;min-height:0;position:relative}
     <section class="view" id="v-levels" hidden>
       <h2>Pick a level</h2>
       <div id="lgrid"></div>
+      <button type="button" class="resetbtn" id="lReset">&#8634; Reset progress</button>
     </section>
 
     <section class="view" id="v-paths" hidden>
@@ -474,6 +477,9 @@ const TIERSVG=[
  '<svg class="tier" viewBox="0 0 46 46"><circle cx="23" cy="23" r="15" fill="none" stroke="#ff9100" stroke-width="4" style="filter:drop-shadow(0 0 5px #ff9100)"/><circle cx="23" cy="23" r="7" fill="none" stroke="#ff9100" stroke-width="3" stroke-dasharray="4 4"/></svg>'
 ];
 const done=new Set();
+const DONEKEY='robotmoves-done-v1';
+function saveDone(){try{localStorage.setItem(DONEKEY,JSON.stringify([...done]))}catch(e){}}
+(function(){try{const a=JSON.parse(localStorage.getItem(DONEKEY)||'[]');if(Array.isArray(a))a.forEach(i=>{if(Number.isInteger(i)&&i>=0&&i<LEVELS.length)done.add(i)})}catch(e){}})();
 const LOCK='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#9facdd" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 let unlockAll=false;
 const isOpen=i=>unlockAll||i===0||done.has(i-1);
@@ -491,6 +497,13 @@ function buildLevels(){
     g.appendChild(r);
   });
 }
+/* reset progress: tap twice so it cannot happen by accident */
+(function(){const b=document.querySelector('#lReset');let t=null;
+  const idle=()=>{delete b.dataset.arm;b.innerHTML='&#8634; Reset progress'};
+  b.onclick=()=>{
+    if(b.dataset.arm){clearTimeout(t);idle();done.clear();unlockAll=false;saveDone();beep(300,.2,'square',.05);buildLevels();return}
+    b.dataset.arm='1';b.textContent='Tap again to reset';t=setTimeout(idle,3500);
+  };})();
 /* teacher shortcut: hold the "Pick a level" heading for 3 seconds to open every level */
 (function(){let t=null;const h=document.querySelector('#v-levels h2');
   h.addEventListener('pointerdown',()=>{t=setTimeout(()=>{unlockAll=true;beep(880,.2);buildLevels()},3000)});
@@ -602,7 +615,7 @@ async function runPaths(){
   if(!prog.length){tray().classList.remove('shake');void tray().offsetWidth;tray().classList.add('shake');return}
   audio();const tok=++runId;running=true;setRunUI(true);
   $('#winov').hidden=true;resetBoard();
-  let [x,y]=G.start;await sleep(350);
+  let [x,y]=G.start,passed=false;await sleep(350);
   for(let i=0;i<prog.length;i++){
     if(tok!==runId)return;
     mark(i);
@@ -616,6 +629,7 @@ async function runPaths(){
     addSeg(x,y,nx,ny,d.hex);light(nx,ny,d.hex);setBot(nx,ny);beep(d.f,.18,'triangle',.08);
     await sleep(620);if(tok!==runId)return;
     x=nx;y=ny;
+    if(x===G.goal[0]&&y===G.goal[1])passed=true;
     const p=portalAt(G,x,y);
     if(p){
       beep(880,.3,'sine',.06);beep(1320,.3,'sine',.05,.1);
@@ -623,16 +637,16 @@ async function runPaths(){
       [x,y]=p.other;setBot(x,y,true);light(x,y,'#ff9100');
       await sleep(60);bi.classList.remove('warp');await sleep(380);if(tok!==runId)return;
     }
-    if(x===G.goal[0]&&y===G.goal[1]){win();return}
     await sleep(80);
   }
+  if(x===G.goal[0]&&y===G.goal[1]){win();return}
   const bi=$('#botin');bi.classList.remove('huh');void bi.offsetWidth;bi.classList.add('huh');beep(330,.25,'sine',.06);
-  toast('Not yet!','meh');await sleep(900);
+  toast(passed?'Too far! Stop on the bolt.':'Not yet!','meh');await sleep(passed?1500:900);
   if(tok===runId)endRun();
 }
 function endRun(){running=false;setRunUI(false);mark(-1)}
 function win(){
-  endRun();done.add(lv);
+  endRun();done.add(lv);saveDone();
   const bi=$('#botin');bi.classList.remove('hop');void bi.offsetWidth;bi.classList.add('hop');
   const last=lv===LEVELS.length-1,h=$('#winT');
   h.className=last?'genius':'';h.textContent=last?'Wow! You are a robot programming genius!':'Yes!';
