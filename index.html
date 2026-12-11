@@ -1381,6 +1381,11 @@ body.is-home .textlink{padding:2px 0}
           <h2>How do robots know what to do?</h2>
           <p class="intro">A robot only does what people tell it. It follows every step exactly, in order. Can you give the robot the right steps?</p>
         </div>
+        <a class="gamebtn rfopen" id="robotGame" href="robot-moves.html" data-src="robot-moves.html" data-title="Robot Moves">
+          <span class="ico" aria-hidden="true">&#129302;</span>
+          <span>Play Robot Moves<small>Guide the robot with arrow blocks</small></span>
+          <span class="ico" aria-hidden="true">&#9889;</span>
+        </a>
         <div class="podcard">
           <h3>Make it with the robot</h3>
           <p class="sub">Choose what to make. Tap the steps in the right order. Then run the robot.</p>
@@ -2464,11 +2469,11 @@ var BFSVG={
   btns.forEach(function(bb){bb.addEventListener("click",function(ev){ ev.preventDefault(); btn=bb; open(); }); });
   function open(){
     if(over)return;
-    over=document.createElement("div"); over.className="rfover"; over.setAttribute("role","dialog"); over.setAttribute("aria-label","Rainforest explorer");
+    over=document.createElement("div"); over.className="rfover"; over.setAttribute("role","dialog"); over.setAttribute("aria-label",btn.getAttribute("data-title")||"Rainforest explorer");
     var x=document.createElement("button"); x.type="button"; x.className="rfclose"; x.textContent="Back to lesson"; x.addEventListener("click",close);
-    var f=document.createElement("iframe"); f.src="rainforest.html"; f.title="Rainforest games"; f.setAttribute("allow","fullscreen");
+    var f=document.createElement("iframe"); f.src=btn.getAttribute("data-src")||"rainforest.html"; f.title=btn.getAttribute("data-title")||"Rainforest games"; f.setAttribute("allow","fullscreen");
     var m=document.createElement("button"); m.type="button"; m.className="rfclose rfmenu"; m.textContent="All games"; m.addEventListener("click",function(){ f.src="rainforest.html"; });
-    over.appendChild(f); over.appendChild(m); over.appendChild(x); document.body.appendChild(over);
+    over.appendChild(f); if(!btn.getAttribute("data-src"))over.appendChild(m); over.appendChild(x); document.body.appendChild(over);
     document.documentElement.style.overflow="hidden"; document.addEventListener("keydown",onKey); x.focus();
   }
 })();
