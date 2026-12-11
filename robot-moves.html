@@ -209,11 +209,17 @@ main{flex:1;min-height:0;position:relative}
 .a-wow .arm-l{animation:armUpL .85s ease-in-out 2}.a-wow .arm-r{animation:armUpR2 .85s ease-in-out 2}
 .bubble{position:absolute;left:50%;bottom:98%;transform:translateX(-50%);background:#fff;color:#10173a;border-radius:20px;padding:8px 16px;font-weight:600;font-size:clamp(15px,2.2vw,24px);width:max-content;max-width:240px;text-align:center;line-height:1.15;box-shadow:0 0 18px var(--ra);z-index:3}
 .bubble::after{content:'';position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff}
-.ansbox{position:absolute;left:3%;top:24%;width:min(94%,460px);z-index:5;background:var(--panel2);border:3px solid var(--ask);border-radius:20px;padding:10px 14px;box-shadow:0 0 22px -2px var(--ask)}
+.ansbox{position:absolute;left:2%;right:2%;bottom:2%;z-index:5;background:var(--panel2);border:3px solid var(--ask);border-radius:20px;padding:10px 14px;box-shadow:0 0 22px -2px var(--ask)}
 .ansbox label{display:block;font-weight:600;font-size:clamp(15px,2vw,22px);margin-bottom:8px;color:#fff}
 .ansrow{display:flex;gap:10px}
 .ansrow input{flex:1;min-width:0;font:inherit;font-weight:600;font-size:clamp(20px,3vw,32px);padding:8px 14px;border-radius:14px;border:3px solid var(--line);background:#0b1030;color:#fff;outline:none}
 .ansrow input:focus{border-color:var(--ask)}
+.kbd{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.kbrow{display:flex;gap:6px;justify-content:center}
+.kbk{flex:1 1 0;max-width:62px;min-height:clamp(38px,6.6vh,54px);font:inherit;font-weight:700;font-size:clamp(18px,2.8vw,28px);border:0;border-radius:12px;color:#10173a;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kbk:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.kbk.c0{background:#00e5ff}.kbk.c1{background:#ff3df2}.kbk.c2{background:#ffe600}.kbk.c3{background:#39ff14}.kbk.c4{background:#ff9100}
+.kbk.del{background:#ff5470;color:#fff}.kbk.spc{flex:0 1 260px;max-width:260px;background:#eaf2ff;font-size:clamp(15px,2.2vw,22px)}
 .ansok{font:inherit;font-weight:700;font-size:clamp(18px,2.6vw,28px);padding:8px 24px;border-radius:14px;border:3px solid var(--ask);background:var(--ask);color:#1a1200;cursor:pointer}
 .qb{position:absolute;left:3%;top:5%;background:var(--ask);color:#1a1200;border-radius:20px;padding:8px 16px;font-weight:600;font-size:clamp(15px,2.2vw,24px);max-width:46%;box-shadow:0 0 18px -2px var(--ask);z-index:3}
 .dock{display:flex;gap:10px;flex:none;height:150px}
@@ -378,7 +384,7 @@ main{flex:1;min-height:0;position:relative}
         <div id="stage">
           <div id="floor"></div>
           <div class="qb" id="qb" hidden></div>
-          <form class="ansbox" id="ansbox" hidden autocomplete="off"><label id="ansL" for="ansIn"></label><div class="ansrow"><input id="ansIn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your answer"><button type="submit" class="ansok" id="ansOk">OK</button></div></form>
+          <form class="ansbox" id="ansbox" hidden autocomplete="off"><label id="ansL" for="ansIn"></label><div class="ansrow"><input id="ansIn" maxlength="16" autocomplete="off" spellcheck="false" readonly inputmode="none" aria-label="Your answer"><button type="submit" class="ansok" id="ansOk">OK</button></div><div class="kbd" id="kbd" aria-label="Keyboard"></div></form>
           <div class="rbpos" id="rbpos" style="--pos:0">
             <div class="rbfx" id="rbfx"></div>
             <div class="bubble" id="bub" hidden></div>
@@ -773,21 +779,40 @@ async function bubble(txt,ms,tok,say){
   const b=$('#bub');b.textContent=txt;b.hidden=false;rp().classList.add('talk');if(say!==false)speak(say||txt);
   await sleep(ms);rp().classList.remove('talk');b.hidden=true;
 }
-/* the child types their own answer (kept only on this screen, never saved or sent) */
+/* the child types their own answer on our own big keyboard (kept only on this screen, never saved or sent) */
 function askInput(label,type,tok){
   return new Promise(res=>{
-    const box=$('#ansbox'),inp=$('#ansIn');
-    $('#ansL').textContent=label;inp.value='';
-    inp.maxLength=type==='age'?2:16;inp.setAttribute('inputmode',type==='age'?'numeric':'text');
-    inp.oninput=()=>{if(type==='age')inp.value=inp.value.replace(/\D/g,'')};
-    box.hidden=false;try{inp.focus({preventScroll:true})}catch(e){inp.focus()}
-    let fin=false;
-    const finish=v=>{if(fin)return;fin=true;clearInterval(iv);box.onsubmit=null;box.hidden=true;inp.blur();res(v)};
+    const box=$('#ansbox'),inp=$('#ansIn'),kbd=$('#kbd');
+    const max=type==='age'?2:16;let txt='',fin=false;
+    $('#ansL').textContent=label;
+    const show=()=>{inp.value=type==='age'?txt:txt.replace(/(^|\s)(\S)/g,(m,p,q)=>p+q.toUpperCase())};
+    const put=ch=>{if(fin||txt.length>=max)return;if(ch===' '&&(!txt||txt.endsWith(' ')))return;txt+=ch;show();beep(520+Math.random()*260,.05,'triangle',.05)};
+    const del=()=>{if(fin)return;txt=txt.slice(0,-1);show();beep(300,.05,'square',.04)};
+    kbd.innerHTML='';
+    const rows=type==='age'?['12345','67890']:['ABCDEFGHI','JKLMNOPQR','STUVWXYZ'];let n=0;
+    const key=(label2,cls,fn,aria)=>{const k=document.createElement('button');k.type='button';k.className='kbk '+cls;k.textContent=label2;if(aria)k.setAttribute('aria-label',aria);k.onclick=fn;return k};
+    rows.forEach((row,ri)=>{
+      const d=document.createElement('div');d.className='kbrow';
+      [...row].forEach(ch=>d.appendChild(key(ch,'c'+(n++%5),()=>put(type==='age'?ch:ch.toLowerCase()))));
+      if(ri===rows.length-1)d.appendChild(key('\u232B','del',del,'Delete'));
+      kbd.appendChild(d);
+    });
+    if(type!=='age'){const d=document.createElement('div');d.className='kbrow';d.appendChild(key('space','spc',()=>put(' '),'Space'));kbd.appendChild(d)}
+    show();box.hidden=false;
+    const onKey=e=>{
+      if(box.hidden)return;
+      if(e.key==='Enter'){e.preventDefault();box.requestSubmit();return}
+      if(e.key==='Backspace'){e.preventDefault();del();return}
+      if(e.metaKey||e.ctrlKey||e.altKey)return;
+      if(type==='age'?/^\d$/.test(e.key):/^[a-zA-Z]$/.test(e.key)){e.preventDefault();put(type==='age'?e.key:e.key.toLowerCase())}
+      else if(type!=='age'&&e.key===' '){e.preventDefault();put(' ')}
+    };
+    document.addEventListener('keydown',onKey);
+    const finish=v=>{if(fin)return;fin=true;clearInterval(iv);document.removeEventListener('keydown',onKey);box.onsubmit=null;box.hidden=true;kbd.innerHTML='';res(v)};
     box.onsubmit=e=>{e.preventDefault();
       let v=inp.value.trim();
-      if(type==='age')v=v.replace(/\D/g,'').replace(/^0+(?=\d)/,'');else v=v.replace(/[<>&"]/g,'').trim();
-      if(!v){inp.focus();return}
-      if(type==='name')v=v.charAt(0).toUpperCase()+v.slice(1);
+      if(type==='age')v=v.replace(/^0+(?=\d)/,'');
+      if(!v){beep(200,.15,'square',.05);return}
       finish(v)};
     const iv=setInterval(()=>{if(tok!==runId)finish(null)},200);
   });
